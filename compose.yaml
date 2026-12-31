@@ -1,0 +1,19 @@
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: swimlog
+      POSTGRES_USER: swimlog
+      POSTGRES_PASSWORD: swimlog
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - swimlog-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "swimlog", "-d", "swimlog"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  swimlog-data:
