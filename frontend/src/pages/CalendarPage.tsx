@@ -16,15 +16,18 @@ export function CalendarPage() {
 
   const [sessions, setSessions] = useState<Session[]>([])
   const [week, setWeek] = useState<{ count: number; goal: number }>()
-  const [error, setError] = useState('')
+  const [monthError, setMonthError] = useState('')
+  const [weekError, setWeekError] = useState('')
+  const error = monthError || weekError
 
   useEffect(() => {
     let ignore = false
     setSessions([])
+    setMonthError('')
     api
       .getSessions(toIsoDate(new Date(year, month, 1)), toIsoDate(new Date(year, month + 1, 0)))
       .then((result) => !ignore && setSessions(result))
-      .catch((e: Error) => !ignore && setError(e.message))
+      .catch((e: Error) => !ignore && setMonthError(e.message))
     return () => {
       ignore = true
     }
@@ -34,7 +37,7 @@ export function CalendarPage() {
     const monday = startOfWeek(new Date())
     Promise.all([api.getSessions(toIsoDate(monday), toIsoDate(addDays(monday, 6))), api.getSettings()])
       .then(([result, settings]) => setWeek({ count: result.length, goal: settings.weeklyGoal }))
-      .catch((e: Error) => setError(e.message))
+      .catch((e: Error) => setWeekError(e.message))
   }, [])
 
   const select = (date: string) => setSearchParams({ date }, { replace: true })
